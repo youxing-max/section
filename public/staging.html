@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>剖面 SECTION · 上线变更验收</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/staging.css">
+  <script type="module" src="/release-lab.js"></script>
+  <script type="module" src="/staging.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="mark">§</span><span class="brand-name">剖面</span><span class="brand-sub">SECTION</span></a>
+  </header>
+  <main class="section-stage">
+    <section id="section-lab" aria-labelledby="lab-title">
+      <div class="lab-caption">上线验收 · 合成报告</div>
+      <h1 id="lab-title">这次变更，能上线吗？</h1>
+      <p>上个版本的三项检查全部通过。调整本次结果，看看哪些变化会让验收暂停。</p>
+      <div class="lab-grid">
+        <fieldset><legend>本次检查</legend>
+          <label for="lab-tls">传输加密</label>
+          <select id="lab-tls"><option value="fail">失败</option><option value="pass">通过</option><option value="unknown">未验证</option></select>
+          <label for="lab-cert">证书有效期</label>
+          <select id="lab-cert"><option value="pass">通过</option><option value="fail">失败</option><option value="unknown">未验证</option></select>
+          <label for="lab-https">HTTPS 跳转</label>
+          <select id="lab-https"><option value="pass">通过</option><option value="fail">失败</option><option value="unknown">未验证</option></select>
+        </fieldset>
+        <div id="lab-result" aria-live="polite"></div>
+      </div>
+      <div class="stage-actions"><button type="button" id="lab-export" class="btn-primary">导出验收报告</button>
+        <button type="button" id="lab-reset" class="btn-ghost">恢复初始结果</button></div>
+      <p class="lab-note">在浏览器内计算，不检测网站，不读取或上传私有报告。结论只用于理解验收规则。</p>
+    </section>
+    <h2 class="stage-subhead">私有报告预发</h2>
+    <p>只供指定测试账号验收报告。此环境不检测目标站点，不接收模型 Key。</p>
+    <noscript>查看报告需要 JavaScript。</noscript>
+    <form id="section-connect" autocomplete="off">
+      <label for="section-session">临时预发测试会话</label>
+      <input id="section-session" type="password" maxlength="8192" autocomplete="off" required aria-describedby="section-tip">
+      <p id="section-tip">不要输入账号密码或 API Key。测试会话只在当前页面使用。</p>
+      <button class="btn-primary" type="submit">查看我的报告</button>
+    </form>
+    <p id="section-status" role="status" aria-live="polite"></p>
+    <section id="section-reports" aria-label="我的报告" hidden>
+      <div class="stage-actions">
+        <label for="section-picker">我的报告</label>
+        <select id="section-picker"></select>
+        <button type="button" id="section-logout" class="btn-ghost">结束会话</button>
+      </div>
+      <article id="section-detail" hidden>
+        <h2 id="section-host"></h2>
+        <p id="section-summary"></p>
+        <div id="section-assurance"></div>
+        <details><summary>查看检查记录</summary><ul id="section-checks"></ul></details>
+        <div class="stage-actions"><button type="button" id="section-export" class="btn-ghost">导出 JSON</button></div>
+        <form id="section-ask" autocomplete="off">
+          <label for="section-question">问这份报告</label>
+          <input id="section-question" type="search" maxlength="500" required placeholder="现在是否可以上线？">
+          <button class="btn-primary" type="submit">问规则引擎</button>
+        </form>
+        <p id="section-answer" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

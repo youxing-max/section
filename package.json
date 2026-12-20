@@ -1,0 +1,35 @@
+{
+  "name": "section",
+  "version": "2.0.0",
+  "private": true,
+  "description": "上线体检 · 把网站安全从「专家扫描」翻译成「3 分钟体检报告」",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "prepare:preview": "node scripts/prepare-preview.mjs",
+    "prepare:staging-api": "node scripts/prepare-private-preview.mjs",
+    "prepare:original-preview": "node scripts/prepare-original-preview.mjs",
+    "prepare:edge-production": "node scripts/prepare-edge-production.mjs",
+    "prepare:origin": "node scripts/prepare-origin.mjs",
+    "deploy": "node scripts/release-guard.mjs",
+    "deploy:json": "node scripts/release-guard.mjs"
+  },
+  "devDependencies": {
+    "@edgeone/types": "^1.0.2",
+    "edgeone": "^1.7.8"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/youxing-max/section.git"
+  },
+  "homepage": "https://youxing-max.github.io/section/",
+  "bugs": {
+    "url": "https://github.com/youxing-max/section/issues"
+  }
+}

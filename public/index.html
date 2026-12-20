@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>剖面 · SECTION</title>
+  <meta name="description" content="3 分钟上线体检：你的网站，在别人眼里到底安不安全。">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314110F'/%3E%3Ctext x='16' y='22' font-family='serif' font-size='16' font-weight='700' fill='%23F4F1EA' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" data-view="scan">
+      <span class="mark">§</span>
+      <span class="brand-name">剖面</span>
+      <span class="brand-sub">SECTION</span>
+    </a>
+    <nav class="nav">
+      <button class="nav-item is-active" data-view="scan">体检</button>
+      <button class="nav-item" data-view="dashboard">看板</button>
+      <button class="nav-item" data-view="history">历史</button>
+      <button class="nav-item" data-view="about">方法论</button>
+      <button class="nav-item" id="model-open" type="button" aria-haspopup="dialog">模型：规则</button>
+      <button class="nav-item auth-open" id="auth-open" type="button" aria-haspopup="dialog" title="登录或注册账号">登录</button>
+      <button class="bell" id="bell" title="复检通知">
+        <span class="bell-dot hidden" id="bell-dot"></span>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== 体检 ========== -->
+    <section id="view-scan" class="view">
+      <div class="hero">
+        <div class="kicker"><span class="kicker-dot"></span>上线体检 · TLS / DNS / 浏览器 / 变更验收</div>
+        <h1 class="hero-title">把你的网站<br>剖开看一遍<br><em>哪里是错的</em></h1>
+        <p class="hero-lead">
+          <span id="hero-count">70+</span> 项检查，从 TLS 握手到首页加载。对比历史报告，判断这次上线改了什么。
+          仅用于获授权的站点。会访问页面及其资源，并向 HackerTarget、Cert Spotter 查询根域名。
+        </p>
+        <p class="target-scope">登录后体检结果只保存到你的账号私有历史，不与其他账号共享。仅用于你已获授权的站点。</p>
+
+        <form class="scan-form" id="scan-form" autocomplete="off">
+          <div class="input-wrap">
+            <span class="proto">https://</span>
+            <input id="target" name="target" aria-describedby="target-scope" placeholder="your-domain.com" spellcheck="false" autocomplete="off" autocapitalize="off">
+          </div>
+          <button class="btn-primary" type="submit" id="scan-btn">
+            <span>开始体检</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <p id="target-scope" class="target-scope" role="status">网页检查只覆盖站点首页，不包含文档路径或登录后内容。</p>
+
+        <div class="scan-meta">
+          <label class="consent">
+            <input type="checkbox" id="deep-scan">
+            <span class="consent-box"></span>
+            <span class="consent-text">我确认该域名由我负责，允许探测 <code>.git</code> / <code>.env</code> 等敏感路径</span>
+          </label>
+          <div class="examples">
+            <span class="examples-label">试试</span>
+            <button class="chip" data-target="example.com">example.com</button>
+            <button class="chip" data-target="github.com">github.com</button>
+            <button class="chip" data-target="www.baidu.com">www.baidu.com</button>
+          </div>
+        </div>
+        <label class="consent rehearsal-opt">
+          <input type="checkbox" id="rehearsal">
+          <span class="consent-box"></span>
+          <span class="consent-text"><strong>第三方断供演练</strong> · 记录一次首页，在隔离浏览器中离线回放两次，不改动线上服务。</span>
+        </label>
+      </div>
+
+      <div id="progress" class="progress hidden" aria-live="polite">
+        <div class="progress-head">
+          <span class="progress-spinner"></span>
+          <span id="progress-text">正在建立 TLS 会话…</span>
+        </div>
+        <div class="progress-track"><i id="progress-bar"></i></div>
+        <div class="progress-steps" id="progress-steps"></div>
+      </div>
+
+      <div id="report-root"></div>
+    </section>
+
+    <!-- ========== 看板 ========== -->
+    <section id="view-dashboard" class="view hidden">
+      <div class="page-head">
+        <div class="kicker"><span class="kicker-dot"></span>站点组合 · 批量体检</div>
+        <h2 class="page-title">你负责的所有站点，<br>现在几斤几两</h2>
+        <p class="page-lead">单站体检回答「我哪里不对」，看板回答「我该先管哪个」。把域名粘进来批量跑，横向对比十四个维度，找出被忽略的那一个。</p>
+      </div>
+
+      <div class="stats-row" id="dash-stats"></div>
+
+      <div class="dash-grid">
+        <div class="dash-panel">
+          <div class="panel-head"><h3>维度雷达</h3><span class="panel-desc" id="radar-desc">所有站点均值</span></div>
+          <div id="radar-root" class="radar-root"></div>
+        </div>
+        <div class="dash-panel">
+          <div class="panel-head"><h3>批量体检</h3><span class="panel-desc">最多 10 个域名</span></div>
+          <form id="batch-form" class="batch-form">
+            <textarea id="batch-input" aria-describedby="batch-scope" placeholder="example.com&#10;github.com&#10;your-domain.cn" spellcheck="false"></textarea>
+            <button class="btn-primary" type="submit" id="batch-btn">开始批量体检 →</button>
+          </form>
+          <p id="batch-scope" class="target-scope" role="status">每行一个域名，仅检查首页。结果会写入本实例的共享历史。</p>
+          <div id="batch-progress" class="batch-progress hidden"></div>
+        </div>
+      </div>
+
+      <section class="section" style="border-bottom:0">
+        <div class="section-head">
+          <span class="section-index">01</span>
+          <h3 class="section-title">系统性缺陷</h3>
+          <span class="section-desc">对比已测站点的共同问题，逐站核实原因</span>
+        </div>
+        <div id="systemic-root"></div>
+      </section>
+
+      <section class="section" style="border-bottom:0">
+        <div class="section-head">
+          <span class="section-index">02</span>
+          <h3 class="section-title">站点组合</h3>
+          <span class="section-desc" id="dash-hint">按最新分数排序</span>
+        </div>
+        <div id="dash-domains" class="dash-domains"></div>
+      </section>
+    </section>
+
+    <!-- ========== 历史 ========== -->
+    <section id="view-history" class="view hidden">
+      <div class="page-head">
+        <div class="kicker"><span class="kicker-dot"></span>历史与复检</div>
+        <h2 class="page-title">站点体检档案</h2>
+        <p class="page-lead">每次体检都会留档。分数下降 10 分以上会自动生成复检通知——配置漂移往往发生在你没改代码的那一天。</p>
+      </div>
+      <div id="history-root" class="history-grid"></div>
+    </section>
+
+    <!-- ========== 方法论 ========== -->
+    <section id="view-about" class="view hidden">
+      <div class="page-head">
+        <div class="kicker"><span class="kicker-dot"></span>评分方法论</div>
+        <h2 class="page-title">这个分数是怎么算出来的</h2>
+        <p class="page-lead">十四个维度、约 80 项检查、0–100 单项分、按维度内权重平均、再按维度权重合成。不适用（N/A）的项目不参与计算，所以不会因为「你本来就没有 Cookie」而被扣分。</p>
+      </div>
+      <div class="method-grid" id="method-grid"></div>
+      <div class="method-note">
+        <h3>如何解读结果</h3>
+        <ol>
+          <li><strong>仅检查获授权的站点。</strong>会读取页面、响应头、TLS、DNS 和公开记录。可用时，临时浏览器将加载首页及其依赖；敏感路径需要单独授权。</li>
+          <li><strong>域名会发给外部服务。</strong>向 HackerTarget、Cert Spotter（SSLMate）查询根域名。第三方断供演练只使用本次临时快照，不修改服务或用户浏览器配置。</li>
+          <li><strong>覆盖率不同于通过率。</strong>已评分数除以已评分、未验证和部分覆盖之和。不适用、仅供参考不计入分母；未计分的维度按剩余权重重新计算。</li>
+          <li><strong>验收是建议。</strong>仅对比同协议、主机、端口和检查模式的报告。规则或计分范围改变时不比较总分，首次体检也不代表验收通过。</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>剖面 · SECTION · 只读探测，不发送任何攻击载荷</div>
+    <div class="footer-mono">READ-ONLY PROBE · NO PAYLOAD · <span id="footer-clock"></span></div>
+  </footer>
+
+  <!-- 通知抽屉 -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>复检通知</h3>
+      <button class="icon-btn" id="drawer-close">×</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </div>
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+
+  <!-- 分享弹窗 -->
+  <div class="modal hidden" id="share-modal">
+    <div class="modal-backdrop" data-close="share"></div>
+    <div class="modal-panel">
+      <button class="icon-btn modal-close" data-close="share">×</button>
+      <div class="modal-title">体检卡已生成</div>
+      <p class="modal-desc">3:4 竖版，1080×1440。选一套视觉，新窗口打开后可直接截图。</p>
+      <div class="template-picker" id="template-picker">
+        <button class="template-chip is-active" data-template="paper"><span class="swatch swatch-paper"></span>纸张报告</button>
+        <button class="template-chip" data-template="dark"><span class="swatch swatch-dark"></span>控制台</button>
+        <button class="template-chip" data-template="brutal"><span class="swatch swatch-brutal"></span>瑞士粗野</button>
+      </div>
+      <div class="modal-actions">
+        <a class="btn-primary" id="share-open" target="_blank" rel="noopener">打开体检卡 ↗</a>
+        <button class="btn-ghost" id="share-copy">复制链接</button>
+        <a class="btn-ghost" id="export-md" href="#">导出 Markdown</a>
+        <a class="btn-ghost" id="export-json" href="#">导出 JSON</a>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="model-dialog" aria-labelledby="model-title">
+    <form>
+      <h2 id="model-title">模型设置</h2>
+      <p id="model-scope"></p>
+      <label>模型来源<select name="source">
+        <option value="rules">仅规则（默认）</option>
+        <option id="model-own" value="personal" disabled>个人 API Key</option>
+        <option id="model-server" value="server" disabled>本机环境模型</option>
+      </select></label>
+      <fieldset id="model-personal" hidden disabled>
+        <label>供应商<select name="provider"></select></label>
+        <label id="model-base-wrap" hidden>接口地址
+          <input id="model-base-url" name="baseUrl" type="text" maxlength="512" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://api.example.com/v1" aria-describedby="model-base-hint" hidden>
+          <span class="model-field-hint" id="model-base-hint">OpenAI 兼容 /chat/completions；可直接粘贴完整接口地址。可填 https://host/v1 或完整 .../chat/completions；生产环境仅接受公网 HTTPS 地址，http 回环地址仅限本机开发。</span>
+        </label>
+        <label>模型名<input name="model" maxlength="96" autocomplete="off"></label>
+        <label>API Key<input id="model-key" type="password" maxlength="512" autocomplete="off"></label>
+        <p>API Key 只加密保存在你的账号下，不会回显到页面、导出、其他账号或日志。刷新页面或换设备登录同一账号仍可使用；留空可沿用已保存的 Key（固定供应商需供应商一致；自定义接口需接口地址与模型名均一致），更换供应商或自定义接口地址需重新填写。只有你主动触发 AI 功能时，后端才会用你的 Key 请求所选供应商并消耗你的额度。</p>
+      </fieldset>
+      <p>看板、历史报告和生成内容按账号私有保存；其他账号无法读取。请妥善保管账号密码，不要把账号借给他人共用。</p>
+      <p role="status"></p>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary">保存并使用</button>
+        <button id="model-test" type="button" class="btn-ghost">测试连接</button>
+        <button id="model-reset" type="button" class="btn-ghost">清除并切回规则</button>
+        <button id="model-close" type="button" class="btn-ghost">关闭</button>
+      </div>
+    </form>
+    <section class="account-section" id="account-section" aria-labelledby="account-title" tabindex="-1">
+      <div class="account-head">
+        <h3 class="account-title" id="account-title">账号</h3>
+      </div>
+      <p class="account-summary" id="auth-summary">未登录</p>
+      <div class="account-form" id="account-form">
+        <div class="account-fields">
+          <label class="account-field" for="auth-username">
+            <span>用户名</span>
+            <input id="auth-username" name="username" type="text" autocomplete="username" maxlength="32" spellcheck="false" autocapitalize="off" placeholder="3–32 位字母、数字或 . _ -">
+          </label>
+          <label class="account-field" for="auth-password">
+            <span>密码</span>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="128" spellcheck="false" placeholder="至少 10 位">
+          </label>
+        </div>
+        <div class="account-actions">
+          <button type="button" class="btn-primary" id="auth-login">登录</button>
+          <button type="button" class="btn-ghost" id="auth-register">注册新账号</button>
+        </div>
+      </div>
+      <button type="button" class="btn-ghost account-logout-btn" id="auth-logout" hidden disabled>退出登录</button>
+      <p class="account-help" id="auth-help"></p>
+      <p class="account-status" id="auth-status" role="status" aria-live="polite"></p>
+    </section>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

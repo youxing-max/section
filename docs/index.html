@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剖面 SECTION · 网站上线前的安全体检</title>
+<meta name="description" content="剖面 SECTION 把网站上线前的证书、TLS、DNS、响应头、性能与供应链检查，翻译成一张能执行的行动清单。">
+<style>
+:root{--paper:#f4f0e7;--card:#fffdf8;--ink:#17251f;--muted:#58665e;--line:#d6d5c8;--green:#116847;--green-soft:#e2f1e8;--orange:#b65424;--orange-soft:#fff0df;--blue:#285a8f;--max:1120px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Avenir Next","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(244,240,231,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;height:68px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.brand i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--green);color:#fff;font-style:normal;font-size:14px;font-weight:800}
+.nav-links{display:flex;align-items:center;gap:23px;font-size:14px;font-weight:650;color:var(--muted)}
+.nav-links a{text-decoration:none}
+.nav-links a:hover{color:var(--green)}
+.nav-links a.nav-cta{background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-weight:750}
+.hero{padding:74px 0 52px;display:grid;grid-template-columns:1.02fr 1fr;gap:52px;align-items:center}
+.kicker,.eyebrow{font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
+.hero h1{font-size:clamp(38px,5.7vw,72px);line-height:1.1;letter-spacing:-.045em;margin:17px 0 24px;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--green)}
+.lead{font-size:18px;line-height:1.85;color:#3f4e46;max-width:580px;margin:0 0 28px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:999px;text-decoration:none;font-weight:800;border:1px solid var(--ink);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 10px 22px rgba(17,104,71,.17)}
+.btn.ghost{background:rgba(255,255,255,.45)}
+.stack{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.stack li{font-size:12px;font-weight:750;letter-spacing:.02em;padding:5px 11px;border:1px solid #bbbcb0;border-radius:999px;color:#44534b;background:rgba(255,253,248,.55)}
+.shot-card{background:var(--card);border:1px solid var(--line);padding:13px;border-radius:20px;box-shadow:16px 22px 0 rgba(23,37,31,.06),0 22px 50px rgba(23,37,31,.09);transform:rotate(1.1deg)}
+.shot-card img{width:100%;display:block;border-radius:10px}
+.shot-card figcaption{padding:10px 5px 2px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px}
+.shot-card figcaption b{color:var(--ink)}
+.notice{border:1px solid #d5b98f;background:#fff8ec;border-radius:16px;padding:17px 20px;display:flex;gap:15px;align-items:flex-start;font-size:14px;line-height:1.75;color:#514b3e}
+.notice .tag{flex:none;background:#f7dfbc;color:#6e4518;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:850;letter-spacing:.06em;white-space:nowrap;margin-top:2px}
+.notice strong{color:#392c1b}
+.notice a{color:var(--green);font-weight:800}
+section{padding:78px 0 0}
+.sec-head{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:end;margin-bottom:30px}
+.sec-head h2{font-size:clamp(29px,4vw,47px);line-height:1.2;letter-spacing:-.03em;margin:8px 0 0}
+.sec-head p{color:var(--muted);margin:0;font-size:16px;max-width:520px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:25px}
+.card .num{font-family:"SF Mono",Consolas,monospace;font-size:11px;font-weight:800;color:var(--orange);letter-spacing:.12em}
+.card h3{font-size:20px;margin:8px 0 9px;letter-spacing:-.01em}
+.card p{font-size:14px;color:var(--muted);margin:0;line-height:1.8}
+.feature-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:22px;align-items:center;margin-top:20px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:0}
+.fig img{display:block;width:100%;border-radius:10px}
+.fig figcaption{font-size:12px;color:var(--muted);padding:10px 6px 2px;line-height:1.65}
+.stacklist{display:grid;gap:11px}
+.item{background:rgba(255,253,248,.65);border:1px solid var(--line);border-radius:13px;padding:16px 18px}
+.item b{display:block;font-size:15px;margin-bottom:3px}
+.item span{font-size:13px;color:var(--muted)}
+.compare{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
+.compare th,.compare td{padding:14px 17px;text-align:left;border-bottom:1px solid #e6e2d8;vertical-align:top}
+.compare thead th{font-size:12px;letter-spacing:.05em;color:var(--muted);background:#ebe7db}
+.compare tbody th{font-weight:800;width:21%}
+.compare td:last-child{background:var(--green-soft);color:#174b37;font-weight:650}
+.compare tr:last-child th,.compare tr:last-child td{border-bottom:0}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.gallery .fig{padding:11px;box-shadow:0 12px 32px rgba(23,37,31,.05)}
+.gallery .fig.wide{grid-column:1 / -1}
+.split{display:grid;grid-template-columns:.94fr 1.06fr;gap:35px;align-items:center}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px;counter-reset:steps}
+.steps li{counter-increment:steps;position:relative;padding:2px 0 2px 46px;color:var(--muted);font-size:14px;line-height:1.8}
+.steps li:before{content:counter(steps,decimal-leading-zero);position:absolute;left:0;top:1px;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--green);color:#fff;font-family:"SF Mono",Consolas,monospace;font-size:11px;font-weight:800}
+.steps b{color:var(--ink)}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.metric{background:var(--green-soft);border:1px solid #bcd9ca;border-radius:12px;padding:15px 16px}
+.metric strong{display:block;font-family:"SF Mono",Consolas,monospace;font-size:24px;letter-spacing:-.03em;color:var(--green)}
+.metric span{font-size:12px;color:#3b6351}
+.bound{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.bound .card:first-child{border-color:#d5b98f;background:#fff8ec}
+.bound .card h3{font-size:17px}
+.bound .card ul{margin:8px 0 0;padding-left:19px;font-size:14px;color:var(--muted);line-height:1.85}
+.bound .card a{color:var(--green);font-weight:800;text-decoration-thickness:1px;text-underline-offset:3px}
+.codebox{background:#16231e;color:#dbece2;border-radius:15px;padding:20px 21px;font:13px/1.85 "SF Mono",Consolas,Monaco,monospace;overflow:auto;white-space:pre;border:1px solid #263d33;box-shadow:0 16px 36px rgba(23,37,31,.12)}
+.codebox .c{color:#8ba89a}.codebox .g{color:#9ae3b8}
+.endmatter{margin-top:80px;padding:30px 0 38px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.endmatter b{color:var(--ink)}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap;font-weight:700}
+.footer-links a{text-decoration:none;color:var(--green)}
+@media(max-width:880px){.hero,.sec-head,.feature-grid,.split{grid-template-columns:1fr;gap:26px}.hero{padding-top:44px}.grid3{grid-template-columns:1fr}.notice{flex-direction:column;gap:7px}.sec-head{align-items:start}.feature-grid .fig{order:-1}.bound{grid-template-columns:1fr}.nav-links a:not(.nav-cta){display:none}.shot-card{transform:none;box-shadow:0 16px 36px rgba(23,37,31,.09)}section{padding-top:58px}.test-grid{grid-template-columns:1fr}.gallery{grid-template-columns:1fr}.compare{font-size:12.5px}.compare th,.compare td{padding:11px 10px}header.top{position:static}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="brand" href="#top"><i>剖</i>剖面 SECTION</a>
+<nav class="nav-links" aria-label="页面导航"><a href="#background">背景</a><a href="#difference">不同之处</a><a href="#screens">真实界面</a><a href="#engineering">实现与部署</a><a href="preview.html">静态预览</a><a class="nav-cta" href="https://43-159-133-213.sslip.io/">在线体验</a></nav>
+</div></header>
+<main id="top">
+<div class="wrap">
+  <section class="hero" aria-labelledby="hero-title" style="padding-top:74px">
+    <div>
+      <div class="kicker">网站上线前 · 安全体检</div>
+      <h1 id="hero-title">先告诉你，<br><em>今天先修哪一项。</em></h1>
+      <p class="lead">剖面 SECTION 把证书、TLS、响应头、DNS、邮件、性能、供应链与浏览器权限的检查结果，翻译成一张能执行的行动清单。</p>
+      <div class="actions"><a class="btn primary" href="https://43-159-133-213.sslip.io/">打开完整在线版本</a><a class="btn ghost" href="preview.html">查看静态合成预览</a><a class="btn ghost" href="https://github.com/youxing-max/section">GitHub 源码</a></div>
+      <ul class="stack" aria-label="技术关键词"><li>Node.js 20+</li><li>真实 TLS 与 DNS 探测</li><li>规则评分 + 可选模型</li><li>EdgeOne Makers Production</li></ul>
+    </div>
+    <figure class="shot-card"><img src="assets/article-01-home-desktop.png" alt="剖面 SECTION 真实首页，输入已获授权站点开始体检" width="1440" height="1024"><figcaption><b>真实首页</b><span>输入站点 · 开始体检</span></figcaption></figure>
+  </section>
+  <div class="notice" role="note" style="margin-top:6px"><span class="tag">GitHub Pages 静态展示</span><div><strong>这里托管的是项目展示页，不是完整后端。</strong> GitHub Pages 只能提供静态文件，不能运行 Node 常驻服务或保存私有报告。这个页面用于展示真实界面截图、产品能力和运行方式；实时探测、注册登录、私有看板与模型配置请前往 <a href="https://43-159-133-213.sslip.io/">完整在线版本</a>，或按 README 在本地运行。</div></div>
+
+  <section id="background" aria-labelledby="bg-title">
+    <div class="sec-head"><div><div class="eyebrow">01 / 背景与价值</div><h2 id="bg-title">不是再给一份报告，<br>而是给出行动顺序。</h2></div><p>上线前的检查常分散在不同人和工具里。报告越堆越长，负责人仍然难以判断现在能不能发、先修什么、修完能到多少分。剖面选择先做真实探测拿证据，再围绕行动来组织结果。</p></div>
+    <div class="feature-grid">
+      <figure class="fig"><img src="assets/diagram-02-value-map.png" alt="产品价值图：从检查项到行动清单，包括看清全貌、行动排序、有据追问、账号和密钥边界" loading="lazy"><figcaption>产品价值与能力概览。信息图为产品功能示意，截图来自真实界面。</figcaption></figure>
+      <div class="stacklist">
+        <div class="item"><b>看清全貌，不被术语淹没</b><span>把分散的检查项汇成 0 到 100 分的总分、等级和覆盖率，N/A 不按零分计算。</span></div>
+        <div class="item"><b>直接回答先修哪一项</b><span>每条建议包含当前状态、风险、修复动作和预计分数提升，首页先给优先修复项。</span></div>
+        <div class="item"><b>能追问，答案有据可查</b><span>规则模式不接模型也能回答；接入自己的模型后生成摘要和流式解读，上下文来自同一次真实体检。</span></div>
+        <div class="item"><b>账号、报告与模型 Key 各有边界</b><span>私有报告与历史按账号隔离；模型配置支持自定义 OpenAI 兼容接口，Key 由后端加密保存且不回显。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="difference" aria-labelledby="diff-title">
+    <div class="sec-head"><div><div class="eyebrow">02 / 产品差异</div><h2 id="diff-title">它和常见做法的侧重点不同。</h2></div><p>全量漏洞扫描器适合专业安全人员深入排查，只检查响应头的评分页能告诉你缺什么；通用 AI 聊天能解释概念，却拿不到你站点当时的真实响应。</p></div>
+    <div style="overflow-x:auto"><table class="compare"><thead><tr><th scope="col">关注点</th><th scope="col">常见做法</th><th scope="col">剖面 SECTION 的选择</th></tr></thead><tbody>
+      <tr><th scope="row">输出重点</th><td>一长串技术检查项或单一分数</td><td>先给结论、优先顺序、修复动作和预计提升</td></tr>
+      <tr><th scope="row">解释依据</th><td>通用问答可能没有这次站点证据</td><td>真实探测在前，规则引擎与可选模型解释在后</td></tr>
+      <tr><th scope="row">模型选择</th><td>站方固定模型与共享密钥</td><td>规则模式可独立运行；也可带自己的模型和接口</td></tr>
+      <tr><th scope="row">数据与 Key</th><td>报告可能混在同一空间</td><td>按账号隔离；Key 加密保存、不回显、换地址重填</td></tr>
+    </tbody></table></div>
+    <p style="font-size:12px;color:var(--muted);margin:12px 2px 0">对比为产品侧重点说明。上线前体检不替代渗透测试、代码审计或正式安全评估。</p>
+  </section>
+
+  <section id="screens" aria-labelledby="screens-title">
+    <div class="sec-head"><div><div class="eyebrow">03 / 真实使用界面</div><h2 id="screens-title">一张报告，<br>从结论到追问。</h2></div><p>以下均为实际运行界面截图。一次真实体检样例如实显示：84 项检查、58 分 D 级、覆盖率 67.1%，约 0.94 秒返回报告；不同站点、不同时间的结果会变化。</p></div>
+    <div class="gallery">
+      <figure class="fig wide"><img src="assets/article-02-report-overview.png" alt="真实体检报告概览：58 分，D 级，84 项检查，优先修复项与预计提升" loading="lazy"><figcaption><b>报告概览：</b>顶部先给总分和优先修复项，往下再展示每个维度的证据。</figcaption></figure>
+      <figure class="fig"><img src="assets/article-05-report-qa.png" alt="规则模式问答：这份报告最应该先修什么，给出修复排序与预计收益" loading="lazy"><figcaption><b>基于报告的问答：</b>规则模式下也能说明先修什么、为什么以及预计收益。</figcaption></figure>
+      <figure class="fig"><img src="assets/article-04-custom-model-settings.png" alt="自定义模型设置界面，支持 OpenAI 兼容接口地址、模型名与 Key，Key 不回显" loading="lazy"><figcaption><b>自定义模型设置：</b>保存后只恢复供应商、模型名与接口地址，Key 不回显。</figcaption></figure>
+      <figure class="fig"><img src="assets/article-07-mobile-home.png" alt="390px 宽手机首页，顶栏入口、站点输入与开始体检按钮完整可用" loading="lazy" style="max-height:620px;object-fit:contain;object-position:top;background:#f1eee5"><figcaption><b>移动端首页：</b>窄屏下导航、站点输入和开始体检按钮仍可完整操作。</figcaption></figure>
+      <figure class="fig"><div style="background:#f1eee5;border-radius:10px;padding:24px 20px;min-height:220px;display:flex;flex-direction:column;justify-content:center"><div class="eyebrow" style="margin-bottom:8px">自己的模型也可以接</div><h3 style="font-size:24px;margin:0 0 10px;letter-spacing:-.02em">OpenAI 兼容 URL、模型名与 Key。</h3><p style="color:var(--muted);font-size:14px;margin:0">支持固定供应商与自定义接口；后端按账号使用 AES-256-GCM 加密保存，页面、导出和日志都不回显。自定义地址仅允许公网 HTTPS，本机回环仅用于开发。</p></div><figcaption><b>模型是可选增强：</b>不接模型时规则引擎同样给出排序、修复建议与预计提升。</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="engineering" aria-labelledby="eng-title">
+    <div class="sec-head"><div><div class="eyebrow">04 / 实现、验证与部署</div><h2 id="eng-title">可读的结论背后，<br>是可复核的工程。</h2></div><p>剖面不是一张静态演示页。真实解析 DNS、读取 HTTP 响应、保存私有报告和代理模型调用，由 Node 服务端与前端协同完成。</p></div>
+    <div class="split">
+      <figure class="fig"><img src="assets/diagram-01-architecture.png" alt="剖面 SECTION 系统结构：浏览器、EdgeOne Makers Production 托管与代理层、授权源站 Node 服务、数据与外部探测" loading="lazy"><figcaption>系统结构示意。浏览器固定 HTTPS 入口可直接到授权源站；EdgeOne Makers 入口托管前端和代理云函数，业务仍回源到同一套 Node 服务。</figcaption></figure>
+      <div>
+        <ol class="steps">
+          <li><b>真实探测与透明评分。</b> 证据不足保留“未验证”，不适用项不参与评分；全部不适用时显示无法评分。</li>
+          <li><b>账号与存储边界。</b> 密码随机盐 scrypt 哈希，会话仅存 Token 摘要；模型 Key 经 AES-256-GCM 加密，目录和文件最小权限保护。</li>
+          <li><b>自定义接口的安全校验。</b> 保存前与调用前重新解析地址，固定已验证的公网 IP，校验 TLS 证书，拒绝重定向；换地址必须重新填写 Key。</li>
+          <li><b>代理发布。</b> EdgeOne Makers Production 托管静态前端和代理云函数，通过证书钉扎与网关凭据访问授权源站；也支持固定 HTTPS 入口直连源站。</li>
+          <li><b>用测试和上线入口收口。</b> 本地自动化测试、多个实际站点与 Production 入口复测，均以真实返回报告为准。</li>
+        </ol>
+        <div class="test-grid"><div class="metric"><strong>125</strong><span>当前自动化测试总数</span></div><div class="metric"><strong>124 / 0</strong><span>通过 / 失败，另有 1 项依赖本机环境的测试跳过</span></div><div class="metric"><strong>20</strong><span>真实界面截图与说明图，展示页仅使用经过挑选的静态截图</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="run" aria-labelledby="run-title">
+    <div class="sec-head"><div><div class="eyebrow">05 / 运行与托管边界</div><h2 id="run-title">代码可以拿走，<br>后端要有地方运行。</h2></div><p>仓库保留完整源码、环境变量示例和测试。你可以本地启动，也可以部署到自己的 Node 环境或通过 EdgeOne Makers Skills 发布。</p></div>
+    <div class="split">
+      <div>
+        <div class="codebox"><span class="c"># 需要 Node.js 20+；默认使用规则模式，无需模型 Key</span>
+git clone https://github.com/youxing-max/section.git
+cd section
+cp .env.example .env
+<span class="g">npm test</span>
+<span class="g">npm start</span>
+<span class="c"># 打开 http://127.0.0.1:7077</span></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px"><a class="btn primary" href="https://github.com/youxing-max/section">查看源码与 README</a><a class="btn ghost" href="https://43-159-133-213.sslip.io/">打开完整在线版本</a></div>
+      </div>
+      <div class="bound" style="margin-top:0;grid-template-columns:1fr">
+        <div class="card"><h3>GitHub Pages 能做什么</h3><ul><li>托管这个静态展示页和自带合成报告预览。</li><li>展示真实界面截图、产品说明与部署方式。</li><li>可直接从 Git 仓库版本自动发布静态内容。</li></ul></div>
+        <div class="card" style="border-color:#bcd9ca;background:#f3faf5"><h3>GitHub Pages 不能做什么</h3><ul><li>不能运行常驻 Node HTTP 服务、账号会话与数据库。</li><li>不能从 GitHub Pages 服务器向你授权的站点发起 TLS/DNS 体检。</li><li>不能提供私有报告历史、模型密钥加密存储与配额控制。</li></ul><p style="font-size:13px;color:#2c5d48;margin:10px 0 0">这些能力由独立部署的完整版本提供：<a href="https://43-159-133-213.sslip.io/" style="font-weight:800">打开在线体验</a>。</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+<footer><div class="wrap endmatter"><div><b>剖面 SECTION</b> · 把网站上线前的安全检查，变成一张能执行的行动清单。</div><div class="footer-links"><a href="https://github.com/youxing-max/section">GitHub 源码</a><a href="preview.html">合成报告预览</a><a href="https://43-159-133-213.sslip.io/">完整在线版本</a></div></div></footer>
+</main>
+</body>
+</html>
